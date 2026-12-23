@@ -94,6 +94,7 @@ def test_get_dataset_info_raises(tmp_path, dataset_name, error, message):
         provider._get_dataset_info(dataset_name)
 
 
+@pytest.mark.usefixtures("symlinks")
 def test_get_dataset_info_raises_with_symlinked_cache_metadata(tmp_path):
     """Test that _get_dataset_info rejects symlinked cache metadata"""
     registry = DatasetRegistry({"sample": {"provider": "static", "paths": ["a.dat"]}})
@@ -298,6 +299,7 @@ def test_dataset_identity_uses_register_settings_order_for_alternatives(tmp_path
     assert provider._dataset_identity("sample", branch_first) == expected
 
 
+@pytest.mark.usefixtures("symlinks")
 def test_init_cache_root_with_symlink_and_parent(tmp_path, monkeypatch):
     """Test that __init__ makes the cache root absolute while keeping the symlink name."""
     target = tmp_path / "archive" / "v1"
@@ -360,6 +362,7 @@ def test_fetch_rejects_bad_checksum_and_allows_retry(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("link", ["data", "data/a.dat"])
+@pytest.mark.usefixtures("symlinks")
 def test_fetch_raises_with_symlink_below_dataset_directory(tmp_path, monkeypatch, link):
     """Test that fetch raises before downloading when a selected path crosses a symlink."""
     settings = {"provider": "static", "paths": ["data/a.dat"]}
@@ -452,6 +455,7 @@ def test_delete_uses_saved_manifest_after_registry_changes(tmp_path):
     assert provider.delete("sample") == []
 
 
+@pytest.mark.usefixtures("symlinks")
 def test_delete_skips_symlinks_and_directories_at_listed_paths(tmp_path):
     """Test that delete skips symlinks and directories at listed paths, but prunes empty folders."""
     settings = {"provider": "static", "paths": ["link", "folder/a.dat", "output"]}
@@ -648,6 +652,7 @@ def test_clean_cache_removes_obsolete_files_and_empty_folders(tmp_path):
     assert (tmp_path / "untracked").read_bytes() == b"local file"
 
 
+@pytest.mark.usefixtures("symlinks")
 def test_clean_cache_skips_symlinks_and_metadata(tmp_path):
     """Test that _clean_cache preserves symlinks and skips the cache metadata directory."""
     cache_dir = tmp_path / "sample"

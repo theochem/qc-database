@@ -15,6 +15,7 @@ from qc_database.providers.kernels import (
 )
 
 
+@pytest.mark.usefixtures("symlinks")
 def test_is_link(tmp_path):
     """Test that is_link is True for symlink and False for a regular file or directory."""
     file = tmp_path / "file"
@@ -47,6 +48,7 @@ def test_is_link_detects_windows_junction(tmp_path):
     assert is_link(junction)
 
 
+@pytest.mark.usefixtures("symlinks")
 def test_remove_empty_folders(tmp_path):
     """Prune selected empty directories and keep nonempty folders, links, and unlisted folders."""
     # empty nested directory
